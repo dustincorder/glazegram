@@ -1,0 +1,150 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [master, dev]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.gitignore'
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: 'ABI filters (comma-separated, or all)'
+        required: true
+        type: choice
+        default: 'arm64-v8a'
+        options:
+          - arm64-v8a
+          - arm64-v8a,armeabi-v7a
+          - armeabi-v7a,arm64-v8a,x86,x86_64
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build main (Release / ${{ github.event.inputs.abi || 'arm64-v8a' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      MODULE: 'TMessagesProj_App'
+      BUILD_TYPE: 'Release'
+      ABI_FILTERS: ${{ github.event.inputs.abi || 'arm64-v8a' }}
+      NDK_VERSION: '27.2.12479018'
+      CMAKE_VERSION: '3.22.1'
+
+    steps:
+      - name: Checkout repository (shallow)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Cache git submodules
+        id: submodule-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/modules
+            TMessagesProj/jni/third_party
+            TMessagesProj/jni/tlottie
+            TMessagesProj/lib/jlatexmath
+          key: submodules-${{ hashFiles('.gitmodules') }}
+          restore-keys: |
+            submodules-
+
+      - name: Sync submodules (shallow, parallel)
+        run: |
+          git config --global protocol.file.allow always
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth=1 --jobs=8 || \
+            git submodule update --init --recursive --jobs=8
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 ndk;${{ env.NDK_VERSION }} cmake;${{ env.CMAKE_VERSION }}"
+
+      - name: Set up ccache for native builds
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ccache-${{ runner.os }}-${{ env.ABI_FILTERS }}-Release
+          restore-keys: |
+            ccache-${{ runner.os }}-${{ env.ABI_FILTERS }}-
+            ccache-${{ runner.os }}-
+          max-size: 2G
+          save: true
+
+      - name: Set up Gradle with cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Inject signing keystore, google-services.json & API credentials
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.keystore
+          else
+            echo "::warning::RELEASE_KEYSTORE_BASE64 is not set; using repo dummy keystore"
+          fi
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > TMessagesProj/google-services.json
+            cp TMessagesProj/google-services.json TMessagesProj_App/google-services.json
+            cp TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set; using repo dummy google-services.json"
+          fi
+          if [ -n "$TELEGRAM_APP_ID" ] && [ -n "$TELEGRAM_APP_HASH" ]; then
+            sed -i "s/public static int APP_ID = .*;/public static int APP_ID = ${TELEGRAM_APP_ID};/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+            sed -i "s/public static String APP_HASH = .*;/public static String APP_HASH = \"${TELEGRAM_APP_HASH}\";/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          fi
+
+      - name: Build main APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+        run: |
+          SIGN_ARGS=()
+          if [ -n "$RELEASE_STORE_PASSWORD" ]; then
+            SIGN_ARGS+=("-PRELEASE_STORE_PASSWORD=${RELEASE_STORE_PASSWORD}")
+          fi
+          if [ -n "$RELEASE_KEY_ALIAS" ]; then
+            SIGN_ARGS+=("-PRELEASE_KEY_ALIAS=${RELEASE_KEY_ALIAS}")
+          fi
+          if [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            SIGN_ARGS+=("-PRELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD}")
+          fi
+          ./gradlew ":${MODULE}:assembleAfat${BUILD_TYPE}" \
+            "-PABI_FILTERS=${ABI_FILTERS}" \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.parallel=true \
+            -Dorg.gradle.caching=true \
+            --no-daemon \
+            -x lint \
+            "${SIGN_ARGS[@]}"
+
+      - name: Upload main APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: glazegram-main-${{ env.ABI_FILTERS }}
+          path: |
+            TMessagesProj_App/build/outputs/apk/afat/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
