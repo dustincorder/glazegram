@@ -49,9 +49,17 @@ jobs:
         with:
           path: |
             .git/modules
+            TMessagesProj/jni/mtproto-engine
+            TMessagesProj/jni/td
+            TMessagesProj/jni/tgcalls
             TMessagesProj/jni/third_party
+            TMessagesProj/jni/tinyasr
             TMessagesProj/jni/tlottie
+            TMessagesProj/jni/twidget
+            TMessagesProj/jni/voip/webrtc
+            TMessagesProj/jni/wallet-engine
             TMessagesProj/lib/jlatexmath
+            TMessagesProj_Modules/media
           key: submodules-${{ hashFiles('.gitmodules') }}
           restore-keys: |
             submodules-
@@ -62,6 +70,9 @@ jobs:
           git submodule sync --recursive
           git submodule update --init --recursive --depth=1 --jobs=8 || \
             git submodule update --init --recursive --jobs=8
+          if [ ! -d TMessagesProj_Modules/media/build-logic-settings ]; then
+            git submodule update --init --recursive --force --depth=1 --jobs=8 TMessagesProj_Modules/media
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
