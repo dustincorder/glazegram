@@ -8,14 +8,20 @@
 
 package org.telegram.ui.ActionBar;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
@@ -30,7 +36,14 @@ public class DrawerLayoutContainer extends FrameLayout {
 
     private INavigationLayout parentActionBarLayout;
     private ActionBarLayout actionBarLayout;
+    private ViewGroup drawerLayout;
     private boolean inLayout;
+    private boolean drawerOpened;
+    private boolean allowOpenDrawer = true;
+    private float drawerPosition;
+    private AnimatorSet currentAnimation;
+    private final Paint scrimPaint = new Paint();
+    private boolean scrimTapDown;
 
     public DrawerLayoutContainer(Context context) {
         super(context);
@@ -47,17 +60,160 @@ public class DrawerLayoutContainer extends FrameLayout {
         this.actionBarLayout = actionBarLayout;
     }
 
+    public void setDrawerLayout(ViewGroup layout) {
+        if (drawerLayout != null) {
+            removeView(drawerLayout);
+        }
+        drawerLayout = layout;
+        if (drawerLayout != null) {
+            drawerLayout.setVisibility(drawerPosition > 0 ? VISIBLE : INVISIBLE);
+            drawerLayout.setTag("drawer");
+            addView(drawerLayout, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+    }
+
+    public View getDrawerLayout() {
+        return drawerLayout;
+    }
+
+    public boolean isDrawerOpened() {
+        return drawerOpened;
+    }
+
+    public void setAllowOpenDrawer(boolean value, boolean animated) {
+        allowOpenDrawer = value;
+        if (!allowOpenDrawer && drawerPosition != 0) {
+            if (!animated) {
+                setDrawerPosition(0);
+                onDrawerAnimationEnd(false);
+            } else {
+                closeDrawer(false);
+            }
+        }
+    }
+
+    public void openDrawer(boolean fast) {
+        if (!allowOpenDrawer || drawerLayout == null) {
+            return;
+        }
+        cancelCurrentAnimation();
+        if (fast) {
+            setDrawerPosition(drawerLayout.getMeasuredWidth() > 0 ? drawerLayout.getMeasuredWidth() : AndroidUtilities.dp(320));
+            onDrawerAnimationEnd(true);
+            return;
+        }
+        drawerLayout.setVisibility(VISIBLE);
+        int width = drawerLayout.getMeasuredWidth() > 0 ? drawerLayout.getMeasuredWidth() : AndroidUtilities.dp(320);
+        currentAnimation = new AnimatorSet();
+        currentAnimation.playTogether(ObjectAnimator.ofFloat(this, "drawerPosition", width));
+        currentAnimation.setInterpolator(new DecelerateInterpolator());
+        currentAnimation.setDuration(220);
+        currentAnimation.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                onDrawerAnimationEnd(true);
+            }
+        });
+        currentAnimation.start();
+    }
+
+    public void closeDrawer(boolean fast) {
+        cancelCurrentAnimation();
+        if (drawerLayout == null) {
+            onDrawerAnimationEnd(false);
+            return;
+        }
+        if (fast) {
+            setDrawerPosition(0);
+            onDrawerAnimationEnd(false);
+            return;
+        }
+        currentAnimation = new AnimatorSet();
+        currentAnimation.playTogether(ObjectAnimator.ofFloat(this, "drawerPosition", 0));
+        currentAnimation.setInterpolator(new DecelerateInterpolator());
+        currentAnimation.setDuration(200);
+        currentAnimation.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                onDrawerAnimationEnd(false);
+            }
+        });
+        currentAnimation.start();
+    }
+
+    public void presentFragment(BaseFragment fragment) {
+        if (parentActionBarLayout != null) {
+            parentActionBarLayout.presentFragment(fragment);
+        }
+        closeDrawer(false);
+    }
+
+    private void cancelCurrentAnimation() {
+        if (currentAnimation != null) {
+            currentAnimation.cancel();
+            currentAnimation = null;
+        }
+    }
+
+    private void onDrawerAnimationEnd(boolean opened) {
+        drawerOpened = opened;
+        currentAnimation = null;
+        if (drawerLayout != null) {
+            drawerLayout.setVisibility(opened ? VISIBLE : INVISIBLE);
+        }
+        invalidate();
+    }
+
+    @Keep
+    public void setDrawerPosition(float value) {
+        drawerPosition = value;
+        if (drawerLayout != null) {
+            if (drawerPosition > drawerLayout.getMeasuredWidth() && drawerLayout.getMeasuredWidth() > 0) {
+                drawerPosition = drawerLayout.getMeasuredWidth();
+            } else if (drawerPosition < 0) {
+                drawerPosition = 0;
+            }
+            drawerLayout.setTranslationX(drawerPosition - drawerLayout.getMeasuredWidth());
+            drawerLayout.setVisibility(drawerPosition > 0 ? VISIBLE : INVISIBLE);
+        }
+        invalidate();
+    }
+
+    @Keep
+    public float getDrawerPosition() {
+        return drawerPosition;
+    }
+
     public boolean isDrawCurrentPreviewFragmentAbove() {
         return false;
     }
 
+    @Override
     public boolean onTouchEvent(MotionEvent ev) {
+        if (drawerOpened && drawerLayout != null) {
+            if (ev.getX() > drawerPosition) {
+                if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+                    scrimTapDown = true;
+                    return true;
+                } else if (ev.getAction() == MotionEvent.ACTION_UP && scrimTapDown) {
+                    scrimTapDown = false;
+                    closeDrawer(false);
+                    return true;
+                } else if (ev.getAction() == MotionEvent.ACTION_CANCEL) {
+                    scrimTapDown = false;
+                }
+                return true;
+            }
+        }
         return false;
     }
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
-        return parentActionBarLayout.checkTransitionAnimation();
+        if (drawerOpened && drawerLayout != null && ev.getX() > drawerPosition) {
+            return true;
+        }
+        return parentActionBarLayout != null && parentActionBarLayout.checkTransitionAnimation();
     }
 
     @Override
@@ -73,7 +229,12 @@ public class DrawerLayoutContainer extends FrameLayout {
 
             final LayoutParams lp = (LayoutParams) child.getLayoutParams();
             try {
-                child.layout(lp.leftMargin, lp.topMargin + getPaddingTop(), lp.leftMargin + child.getMeasuredWidth(), lp.topMargin + child.getMeasuredHeight() + getPaddingTop());
+                if (child == drawerLayout) {
+                    child.layout(0, lp.topMargin + getPaddingTop(), child.getMeasuredWidth(), lp.topMargin + child.getMeasuredHeight() + getPaddingTop());
+                    child.setTranslationX(drawerOpened ? 0 : -child.getMeasuredWidth());
+                } else {
+                    child.layout(lp.leftMargin, lp.topMargin + getPaddingTop(), lp.leftMargin + child.getMeasuredWidth(), lp.topMargin + child.getMeasuredHeight() + getPaddingTop());
+                }
             } catch (Exception e) {
                 FileLog.e(e);
                 if (BuildVars.DEBUG_VERSION) {
@@ -118,6 +279,14 @@ public class DrawerLayoutContainer extends FrameLayout {
             }
 
             final LayoutParams lp = (LayoutParams) child.getLayoutParams();
+            if (child == drawerLayout) {
+                int drawerWidth = Math.min(AndroidUtilities.dp(320), Math.max(AndroidUtilities.dp(240), widthSize - AndroidUtilities.dp(56)));
+                child.measure(
+                    MeasureSpec.makeMeasureSpec(drawerWidth, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(heightSize, MeasureSpec.EXACTLY)
+                );
+                continue;
+            }
 
             final int contentWidthSpec = MeasureSpec.makeMeasureSpec(widthSize - lp.leftMargin - lp.rightMargin, MeasureSpec.EXACTLY);
             final int contentHeightSpec;
@@ -128,13 +297,23 @@ public class DrawerLayoutContainer extends FrameLayout {
             }
             if (child instanceof ActionBarLayout) {
                 ActionBarLayout actionBarLayout = (ActionBarLayout) child;
-                //fix keyboard measuring
                 if (actionBarLayout.storyViewerAttached()) {
                     child.forceLayout();
                 }
             }
             child.measure(contentWidthSpec, contentHeightSpec);
         }
+    }
+
+    @Override
+    protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
+        boolean result = super.drawChild(canvas, child, drawingTime);
+        if (child != drawerLayout && drawerPosition > 0 && drawerLayout != null && drawerLayout.getMeasuredWidth() > 0) {
+            float progress = Math.max(0f, Math.min(1f, drawerPosition / drawerLayout.getMeasuredWidth()));
+            scrimPaint.setColor(((int) (0x99 * progress)) << 24);
+            canvas.drawRect(drawerPosition, 0, getWidth(), getHeight(), scrimPaint);
+        }
+        return result;
     }
 
     @Override

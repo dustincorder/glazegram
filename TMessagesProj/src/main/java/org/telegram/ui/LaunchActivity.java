@@ -177,6 +177,9 @@ import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.LanguageCell;
 import org.telegram.utils.twidget.WidgetMedia;
 import org.telegram.ui.Components.ActivityWindowEmptyBackgroundDrawable;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import org.telegram.ui.Adapters.DrawerLayoutAdapter;
+import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AppIconBulletinLayout;
@@ -320,6 +323,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private FireworksOverlay fireworksOverlay;
     private BottomSheetTabsOverlay bottomSheetTabsOverlay;
     public DrawerLayoutContainer drawerLayoutContainer;
+    private RecyclerListView sideMenu;
+    private DrawerLayoutAdapter drawerLayoutAdapter;
     private PasscodeViewDialog passcodeDialog;
     private List<PasscodeView> overlayPasscodeViews = new ArrayList<>();
     private TermsOfServiceView termsOfServiceView;
@@ -531,6 +536,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         });
         setupActionBarLayout();
         drawerLayoutContainer.setParentActionBarLayout(actionBarLayout);
+        setupClassicDrawer();
         actionBarLayout.setDrawerLayoutContainer(drawerLayoutContainer);
         actionBarLayout.setFragmentStack(mainFragmentsStack);
         actionBarLayout.setFragmentStackChangedListener(() -> {
@@ -903,6 +909,83 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         if (PhotoViewer.hasInstance()) {
             PhotoViewer.getInstance().updateColors();
+        }
+    }
+
+    private void setupClassicDrawer() {
+        if (drawerLayoutContainer == null || sideMenu != null) {
+            return;
+        }
+        drawerLayoutAdapter = new DrawerLayoutAdapter(this, drawerLayoutContainer);
+        sideMenu = new RecyclerListView(this) {
+            @Override
+            public void invalidate() {
+                super.invalidate();
+                if (drawerLayoutContainer != null) {
+                    drawerLayoutContainer.invalidate();
+                }
+            }
+        };
+        sideMenu.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground));
+        sideMenu.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
+        sideMenu.setAdapter(drawerLayoutAdapter);
+        sideMenu.setVerticalScrollBarEnabled(false);
+        sideMenu.setOnItemClickListener((view, position) -> {
+            if (position == 0) {
+                return;
+            }
+            if (!drawerLayoutAdapter.click(view, position)) {
+                int id = drawerLayoutAdapter.getId(position);
+                if (id == 16) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                    presentFragment(new ProfileActivity(args));
+                } else if (id == 20) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new NewsActivity());
+                } else if (id == 2) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new GroupCreateActivity(new Bundle()));
+                } else if (id == 6) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new ContactsActivity(null));
+                } else if (id == 10) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new CallLogActivity());
+                } else if (id == 11) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                    presentFragment(new ChatActivity(args));
+                } else if (id == 8) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new SettingsActivity());
+                } else if (id == 7) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_SEND);
+                        intent.setType("text/plain");
+                        intent.putExtra(Intent.EXTRA_TEXT, ContactsController.getInstance(currentAccount).getInviteText(0));
+                        startActivityForResult(Intent.createChooser(intent, LocaleController.getString(R.string.InviteFriends)), 500);
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                } else if (id == 13) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    Browser.openUrl(LaunchActivity.this, LocaleController.getString(R.string.TelegramFaqUrl));
+                }
+            }
+        });
+        drawerLayoutContainer.setDrawerLayout(sideMenu);
+    }
+
+    public void openClassicDrawer() {
+        if (drawerLayoutAdapter != null) {
+            drawerLayoutAdapter.notifyDataSetChanged();
+        }
+        if (drawerLayoutContainer != null) {
+            drawerLayoutContainer.openDrawer(false);
         }
     }
 

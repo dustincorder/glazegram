@@ -33,7 +33,6 @@ import org.telegram.ui.Cells.DrawerProfileCell;
 import org.telegram.ui.Cells.DrawerUserCell;
 import org.telegram.ui.Cells.EmptyCell;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.Components.SideMenultItemAnimator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,12 +45,10 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
     private ArrayList<Integer> accountNumbers = new ArrayList<>();
     private boolean accountsShown;
     public DrawerProfileCell profileCell;
-    private SideMenultItemAnimator itemAnimator;
 
-    public DrawerLayoutAdapter(Context context, SideMenultItemAnimator animator, DrawerLayoutContainer drawerLayoutContainer) {
+    public DrawerLayoutAdapter(Context context, DrawerLayoutContainer drawerLayoutContainer) {
         mContext = context;
         mDrawerLayoutContainer = drawerLayoutContainer;
-        itemAnimator = animator;
         accountsShown = UserConfig.getActivatedAccountsCount() > 1 && MessagesController.getGlobalMainSettings().getBoolean("accountsShown", true);
         Theme.createCommonDialogResources(context);
         resetItems();
@@ -75,7 +72,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     public void setAccountsShown(boolean value, boolean animated) {
-        if (accountsShown == value || itemAnimator.isRunning()) {
+        if (accountsShown == value) {
             return;
         }
         accountsShown = value;
@@ -84,7 +81,6 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         }
         MessagesController.getGlobalMainSettings().edit().putBoolean("accountsShown", accountsShown).commit();
         if (animated) {
-            itemAnimator.setShouldClipChildren(false);
             if (accountsShown) {
                 notifyItemRangeInserted(2, getAccountRowsCount());
             } else {
