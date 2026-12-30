@@ -159,3 +159,25 @@ jobs:
             TMessagesProj_App/build/outputs/apk/afat/release/*.apk
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish APK to Glazegram CI channel
+        if: success()
+        env:
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+          PYROGRAM_SESSION_STRING: ${{ secrets.PYROGRAM_SESSION_STRING }}
+          TELEGRAM_TARGET_CI: ${{ secrets.TELEGRAM_TARGET_CI }}
+          TELEGRAM_TARGET_DEV: ${{ secrets.TELEGRAM_TARGET_DEV }}
+          RELEASE_TAG: 'release'
+        run: |
+          if [ -z "$PYROGRAM_SESSION_STRING" ] || [ -z "${TELEGRAM_TARGET_CI:-$TELEGRAM_TARGET_DEV}" ]; then
+            echo "::warning::Telegram publish secrets missing; skipping CI channel upload"
+            exit 0
+          fi
+          APK_FILE=$(find TMessagesProj_App/build/outputs/apk/afat/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::APK file not found for publish"
+            exit 1
+          fi
+          python3 -m pip install --quiet --disable-pip-version-check pyrogram tgcrypto
+          python3 Tools/send_to_telegram.py "$APK_FILE"
