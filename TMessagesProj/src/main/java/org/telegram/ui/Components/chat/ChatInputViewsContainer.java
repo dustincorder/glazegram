@@ -88,16 +88,16 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     private BlurredBackgroundDrawable underKeyboardBackgroundDrawable;
     public void setInputIslandBubbleDrawable(BlurredBackgroundDrawable drawable) {
         blurredBackgroundDrawable = drawable;
-        blurredBackgroundDrawable.setPadding(dp(7));
-        blurredBackgroundDrawable.setRadius(dp(INPUT_BUBBLE_RADIUS));
+        blurredBackgroundDrawable.setPadding(0);
+        blurredBackgroundDrawable.setRadius(0);
     }
 
     public void setUnderKeyboardBackgroundDrawable(BlurredBackgroundDrawable drawable) {
         underKeyboardBackgroundDrawable = drawable;
         underKeyboardBackgroundDrawable.enableInAppKeyboardOptimization();
-        underKeyboardBackgroundDrawable.setRadius(dp(INPUT_KEYBOARD_RADIUS), dp(INPUT_KEYBOARD_RADIUS), 0, 0);
-        underKeyboardBackgroundDrawable.setThickness(dp(32));
-        underKeyboardBackgroundDrawable.setIntensity(0.4f);
+        underKeyboardBackgroundDrawable.setRadius(0, 0, 0, 0);
+        underKeyboardBackgroundDrawable.setThickness(0);
+        underKeyboardBackgroundDrawable.setIntensity(0f);
     }
 
     /** also called on every theme update (Theme.Colorable) */

@@ -128,7 +128,7 @@ public class BaseFragmentSimpleGlass {
      * it (the profile's buttons over the photo). The glass of the settings still goes static: only that glass is captured.
      */
     public void setCaptureIgnoresBlurSetting(boolean ignores) {
-        captureIgnoresBlurSetting = ignores;
+        captureIgnoresBlurSetting = false;
     }
 
     @Nullable

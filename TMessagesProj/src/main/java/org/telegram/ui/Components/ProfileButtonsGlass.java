@@ -105,9 +105,8 @@ public final class ProfileButtonsGlass {
 
     public ProfileButtonsGlass(@NonNull GlassEngine engine, @NonNull BaseFragmentSimpleGlass simpleGlass) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            simpleGlass.setCaptureIgnoresBlurSetting(true);
-            captureCanvas = simpleGlass.getCaptureSourceCanvas();
-            photoSource = captureCanvas != null ? getFilteredSource(captureCanvas) : null;
+            captureCanvas = null;
+            photoSource = null;
         } else {
             captureCanvas = null;
             photoSource = null;
@@ -142,7 +141,7 @@ public final class ProfileButtonsGlass {
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private static void setFilter(Object captureCanvas, @Nullable ColorMatrixColorFilter filter) {
-        ((GlassCaptureSourceCanvas) captureCanvas).setFilteredColorFilter(filter);
+        // Glass capture blur removed in Glazegram.
     }
 
     /** The color of the buttons over the colored header, see {@code ProfileActivity.TopView}. */
