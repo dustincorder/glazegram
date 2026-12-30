@@ -149,28 +149,15 @@ public class DownscaleScrollableNoiseSuppressor {
         }
 
         public void setPrimaryEffectBlur(float radius) {
-            final float downsampledRadiusX = downscaleRadius(radius, scaleX);
-            final float downsampledRadiusY = downscaleRadius(radius, scaleY);
-            setPrimaryEffect(RenderEffect.createBlurEffect(
-                downsampledRadiusX,
-                downsampledRadiusY,
-                Shader.TileMode.CLAMP
-            ));
+            setPrimaryEffect(null);
         }
 
         public void setPrimaryEffectBlur(float radius, RenderEffect secondEffect) {
-            final float downsampledRadiusX = downscaleRadius(radius, scaleX);
-            final float downsampledRadiusY = downscaleRadius(radius, scaleY);
-
-            setPrimaryEffect(RenderEffect.createChainEffect(RenderEffect.createBlurEffect(
-                downsampledRadiusX,
-                downsampledRadiusY,
-                Shader.TileMode.CLAMP
-            ), secondEffect));
+            setPrimaryEffect(null);
         }
 
         public void setSecondaryEffect(int index, RenderEffect renderEffect) {
-            renderNodeDownsampled[1 + index].setRenderEffect(renderEffect);
+            renderNodeDownsampled[1 + index].setRenderEffect(null);
         }
 
         long lastHash;
