@@ -98,7 +98,7 @@ public class BlurredBackgroundDrawableViewFactory {
     private boolean isLiquidGlassEffectAllowed;
 
     public void setLiquidGlassEffectAllowed(boolean liquidGlassEffectAllowed) {
-        isLiquidGlassEffectAllowed = liquidGlassEffectAllowed;
+        isLiquidGlassEffectAllowed = false;
     }
 
     public BlurredBackgroundDrawable create() {
