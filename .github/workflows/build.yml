@@ -92,7 +92,7 @@ jobs:
           restore-keys: |
             ccache-${{ runner.os }}-${{ env.ABI_FILTERS }}-
             ccache-${{ runner.os }}-
-          max-size: 2G
+          max-size: 8G
           save: true
 
       - name: Set up Gradle with cache
