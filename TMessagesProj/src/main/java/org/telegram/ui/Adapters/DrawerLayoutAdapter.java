@@ -24,6 +24,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.DrawerLayoutContainer;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DividerCell;
@@ -264,10 +265,10 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         }
         items.add(new Item(20, LocaleController.getString(R.string.NewsTitle), R.drawable.msg_channel));
         showDivider = true;
-        TLRPC.TL_attachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
+        TLGen_AttachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
         if (menuBots != null && menuBots.bots != null) {
             for (int i = 0; i < menuBots.bots.size(); i++) {
-                TLRPC.TL_attachMenuBot bot = menuBots.bots.get(i);
+                TLGen_AttachMenuBot bot = menuBots.bots.get(i);
                 if (bot.show_in_side_menu) {
                     items.add(new Item(bot));
                     showDivider = true;
@@ -331,7 +332,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         return 1 + accountNumbers.size();
     }
 
-    public TLRPC.TL_attachMenuBot getAttachMenuBot(int position) {
+    public TLGen_AttachMenuBot getAttachMenuBot(int position) {
         position -= 2;
         if (accountsShown) {
             position -= getAccountRowsCount();
@@ -347,7 +348,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         public int icon;
         public CharSequence text;
         public int id;
-        TLRPC.TL_attachMenuBot bot;
+        TLGen_AttachMenuBot bot;
         View.OnClickListener listener;
         public boolean error;
 
@@ -357,7 +358,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
             this.text = text;
         }
 
-        public Item(TLRPC.TL_attachMenuBot bot) {
+        public Item(TLGen_AttachMenuBot bot) {
             this.bot = bot;
             this.id = (int) (100 + (bot.bot_id >> 16));
         }
