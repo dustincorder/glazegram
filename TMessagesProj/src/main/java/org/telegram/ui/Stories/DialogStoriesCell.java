@@ -42,7 +42,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
+import android.text.TextPaint;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
@@ -336,11 +340,30 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         telegramLogoView = new ImageView(context);
         telegramLogoView.setContentDescription(getString(R.string.AppName));
         telegramLogoView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        telegramLogoView.setImageResource(R.drawable.telegram_logo_2);
+        telegramLogoView.setImageDrawable(new android.graphics.drawable.Drawable() {
+            private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            {
+                textPaint.setTypeface(AndroidUtilities.bold());
+                textPaint.setTextSize(dp(19));
+                textPaint.setColor(0xFFFFFFFF);
+            }
+            @Override
+            public void draw(@NonNull Canvas canvas) {
+                String text = getString(R.string.AppName);
+                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                float y = (getBounds().height() - (fm.descent + fm.ascent)) * 0.5f;
+                canvas.drawText(text, getBounds().left, getBounds().top + y, textPaint);
+            }
+            @Override public void setAlpha(int alpha) { textPaint.setAlpha(alpha); }
+            @Override public void setColorFilter(@Nullable ColorFilter colorFilter) { textPaint.setColorFilter(colorFilter); }
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+            @Override public int getIntrinsicWidth() { return (int) Math.ceil(textPaint.measureText(getString(R.string.AppName))); }
+            @Override public int getIntrinsicHeight() { return dp(22); }
+        });
         telegramLogoView.setColorFilter(getTextLogoColor(), PorterDuff.Mode.MULTIPLY);
         telegramLogoView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         telegramLogoView.setFocusableInTouchMode(true);
-        addView(telegramLogoView, LayoutHelper.createFrame(90, 22));
+        addView(telegramLogoView, LayoutHelper.createFrame(110, 22));
 
         statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
         statusDrawable.center = true;
