@@ -85,6 +85,19 @@ jobs:
         with:
           packages: "platforms;android-36 build-tools;36.0.0 ndk;${{ env.NDK_VERSION }} cmake;${{ env.CMAKE_VERSION }}"
 
+      - name: Cache prebuilt native libraries (.so / .cxx)
+        uses: actions/cache@v4
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/build/intermediates/cmake
+            TMessagesProj/build/intermediates/merged_native_libs
+            TMessagesProj/build/intermediates/stripped_native_libs
+            TMessagesProj/build/intermediates/cxx
+          key: native-so-${{ runner.os }}-${{ env.ABI_FILTERS }}-${{ env.NDK_VERSION }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/jni/**/*.cmake', 'TMessagesProj/jni/**/*.c', 'TMessagesProj/jni/**/*.cpp', 'TMessagesProj/jni/**/*.cc', 'TMessagesProj/jni/**/*.h', '.gitmodules') }}
+          restore-keys: |
+            native-so-${{ runner.os }}-${{ env.ABI_FILTERS }}-${{ env.NDK_VERSION }}-
+
       - name: Set up ccache for native builds
         uses: hendrikmuhs/ccache-action@v1.2
         with:
