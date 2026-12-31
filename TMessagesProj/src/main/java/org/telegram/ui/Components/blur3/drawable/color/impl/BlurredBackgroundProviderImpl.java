@@ -291,10 +291,10 @@ public class BlurredBackgroundProviderImpl {
 
     public static BlurredBackgroundProvider photoViewer(Theme.ResourcesProvider resourcesProvider) {
         return new BlurredBackgroundProviderBuilder(resourcesProvider)
-                .setBackgroundColor((r, isDark) -> 0)
-                .setStrokeColorTop(0, 0)
-                .setStrokeColorBottom(0, 0)
-                .setStrokeWidth(0, 0)
+                .setBackgroundColor((r, isDark) -> 0xE61C222B)
+                .setStrokeColorTop(0x18FFFFFF, 0x18FFFFFF)
+                .setStrokeColorBottom(0x18FFFFFF, 0x18FFFFFF)
+                .setStrokeWidth(dpf2(0.5f), dpf2(0.5f))
                 .build();
     }
 
