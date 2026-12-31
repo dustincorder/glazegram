@@ -6,6 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+_loop = asyncio.new_event_loop()
+asyncio.set_event_loop(_loop)
+
 from pyrogram import Client
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import MessageEntity
@@ -85,7 +88,8 @@ def build_caption(
     if changelog:
         rt.add("\n")
         block = "Changelog\n" + "\n".join(changelog)
-        rt.add(block, MessageEntityType.EXPANDABLE_BLOCKQUOTE)
+        bq_type = getattr(MessageEntityType, "EXPANDABLE_BLOCKQUOTE", getattr(MessageEntityType, "BLOCKQUOTE", None))
+        rt.add(block, bq_type)
         rt.add("\n")
 
     if repo and short_sha:
@@ -167,4 +171,4 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    _loop.run_until_complete(main())

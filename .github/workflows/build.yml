@@ -192,5 +192,5 @@ jobs:
             echo "::error::APK file not found for publish"
             exit 1
           fi
-          python3 -m pip install --quiet --disable-pip-version-check pyrogram tgcrypto
+          python3 -m pip install --quiet --disable-pip-version-check kurigram tgcrypto
           python3 Tools/send_to_telegram.py "$APK_FILE"
