@@ -16,6 +16,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -44,6 +45,12 @@ public class DrawerLayoutContainer extends FrameLayout {
     private AnimatorSet currentAnimation;
     private final Paint scrimPaint = new Paint();
     private boolean scrimTapDown;
+    private boolean startedTracking;
+    private boolean maybeStartTracking;
+    private int startedTrackingPointerId;
+    private int startedTrackingX;
+    private int startedTrackingY;
+    private VelocityTracker velocityTracker;
 
     public DrawerLayoutContainer(Context context) {
         super(context);
@@ -188,32 +195,166 @@ public class DrawerLayoutContainer extends FrameLayout {
         return false;
     }
 
+    private boolean canSwipeOpenDrawer() {
+        if (!allowOpenDrawer || drawerLayout == null) {
+            return false;
+        }
+        if (parentActionBarLayout != null) {
+            if (parentActionBarLayout.checkTransitionAnimation()) {
+                return false;
+            }
+            if (parentActionBarLayout.getFragmentStack() != null && parentActionBarLayout.getFragmentStack().size() > 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void prepareForDrawerOpen(MotionEvent ev) {
+        maybeStartTracking = false;
+        startedTracking = true;
+        if (ev != null) {
+            startedTrackingX = (int) ev.getX();
+        }
+        if (drawerLayout != null) {
+            drawerLayout.setVisibility(VISIBLE);
+        }
+        cancelCurrentAnimation();
+    }
+
+    private void moveDrawerByX(float dx) {
+        setDrawerPosition(drawerPosition + dx);
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
-        if (drawerOpened && drawerLayout != null) {
-            if (ev.getX() > drawerPosition) {
-                if (ev.getAction() == MotionEvent.ACTION_DOWN) {
-                    scrimTapDown = true;
-                    return true;
-                } else if (ev.getAction() == MotionEvent.ACTION_UP && scrimTapDown) {
-                    scrimTapDown = false;
-                    closeDrawer(false);
-                    return true;
-                } else if (ev.getAction() == MotionEvent.ACTION_CANCEL) {
-                    scrimTapDown = false;
+        if (parentActionBarLayout != null && parentActionBarLayout.checkTransitionAnimation()) {
+            return false;
+        }
+        if (drawerLayout == null) {
+            return false;
+        }
+        if (ev != null && (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_MOVE) && !startedTracking && !maybeStartTracking) {
+            if (drawerOpened) {
+                if (ev.getX() > drawerPosition) {
+                    scrimTapDown = (ev.getAction() == MotionEvent.ACTION_DOWN);
+                }
+                startedTrackingPointerId = ev.getPointerId(0);
+                maybeStartTracking = true;
+                startedTrackingX = (int) ev.getX();
+                startedTrackingY = (int) ev.getY();
+                cancelCurrentAnimation();
+                if (velocityTracker != null) {
+                    velocityTracker.clear();
+                }
+                return true;
+            } else if (canSwipeOpenDrawer() && ev.getX() <= AndroidUtilities.dp(40)) {
+                startedTrackingPointerId = ev.getPointerId(0);
+                maybeStartTracking = true;
+                startedTrackingX = (int) ev.getX();
+                startedTrackingY = (int) ev.getY();
+                cancelCurrentAnimation();
+                if (velocityTracker != null) {
+                    velocityTracker.clear();
                 }
                 return true;
             }
         }
-        return false;
+        if (ev != null && ev.getAction() == MotionEvent.ACTION_MOVE && ev.getPointerId(0) == startedTrackingPointerId) {
+            if (velocityTracker == null) {
+                velocityTracker = VelocityTracker.obtain();
+            }
+            float dx = (int) (ev.getX() - startedTrackingX);
+            float dy = Math.abs((int) ev.getY() - startedTrackingY);
+            velocityTracker.addMovement(ev);
+            if (maybeStartTracking && !startedTracking && (dx > 0 && dx / 3.0f > dy && Math.abs(dx) >= AndroidUtilities.getPixelsInCM(0.2f, true) || drawerOpened && dx < 0 && Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= AndroidUtilities.getPixelsInCM(0.4f, true))) {
+                scrimTapDown = false;
+                prepareForDrawerOpen(ev);
+                startedTrackingX = (int) ev.getX();
+                requestDisallowInterceptTouchEvent(true);
+            } else if (startedTracking) {
+                moveDrawerByX(dx);
+                startedTrackingX = (int) ev.getX();
+            }
+            return startedTracking || drawerOpened;
+        } else if (ev == null || ev.getPointerId(0) == startedTrackingPointerId && (ev.getAction() == MotionEvent.ACTION_CANCEL || ev.getAction() == MotionEvent.ACTION_UP || ev.getAction() == MotionEvent.ACTION_POINTER_UP)) {
+            if (velocityTracker == null) {
+                velocityTracker = VelocityTracker.obtain();
+            }
+            velocityTracker.computeCurrentVelocity(1000);
+            if (startedTracking || drawerPosition != 0 && drawerPosition != drawerLayout.getMeasuredWidth()) {
+                float velX = velocityTracker.getXVelocity();
+                float velY = velocityTracker.getYVelocity();
+                boolean backAnimation = drawerPosition < drawerLayout.getMeasuredWidth() / 2.0f && (velX < 3500 || Math.abs(velX) < Math.abs(velY)) || velX < 0 && Math.abs(velX) >= 3500;
+                if (!backAnimation) {
+                    openDrawer(false);
+                } else {
+                    closeDrawer(false);
+                }
+            } else if (drawerOpened && scrimTapDown && ev != null && ev.getAction() == MotionEvent.ACTION_UP && ev.getX() > drawerPosition) {
+                closeDrawer(false);
+            }
+            scrimTapDown = false;
+            startedTracking = false;
+            maybeStartTracking = false;
+            if (velocityTracker != null) {
+                velocityTracker.recycle();
+                velocityTracker = null;
+            }
+            return true;
+        }
+        return startedTracking || drawerOpened;
     }
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
-        if (drawerOpened && drawerLayout != null && ev.getX() > drawerPosition) {
+        if (parentActionBarLayout != null && parentActionBarLayout.checkTransitionAnimation()) {
             return true;
         }
-        return parentActionBarLayout != null && parentActionBarLayout.checkTransitionAnimation();
+        if (drawerLayout == null) {
+            return false;
+        }
+        if (drawerOpened && ev.getX() > drawerPosition) {
+            return true;
+        }
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            if (drawerOpened) {
+                startedTrackingPointerId = ev.getPointerId(0);
+                maybeStartTracking = true;
+                startedTracking = false;
+                startedTrackingX = (int) ev.getX();
+                startedTrackingY = (int) ev.getY();
+                scrimTapDown = ev.getX() > drawerPosition;
+                if (velocityTracker != null) {
+                    velocityTracker.clear();
+                }
+            } else if (canSwipeOpenDrawer() && ev.getX() <= AndroidUtilities.dp(40)) {
+                startedTrackingPointerId = ev.getPointerId(0);
+                maybeStartTracking = true;
+                startedTracking = false;
+                startedTrackingX = (int) ev.getX();
+                startedTrackingY = (int) ev.getY();
+                if (velocityTracker != null) {
+                    velocityTracker.clear();
+                }
+            } else {
+                maybeStartTracking = false;
+                startedTracking = false;
+            }
+            return false;
+        } else if (ev.getAction() == MotionEvent.ACTION_MOVE && maybeStartTracking && ev.getPointerId(0) == startedTrackingPointerId) {
+            float dx = ev.getX() - startedTrackingX;
+            float dy = Math.abs(ev.getY() - startedTrackingY);
+            if ((!drawerOpened && dx > AndroidUtilities.dp(10) && dx > dy * 1.5f)
+                    || (drawerOpened && dx < -AndroidUtilities.dp(12) && Math.abs(dx) > dy * 1.5f)) {
+                prepareForDrawerOpen(ev);
+                return true;
+            }
+        } else if (ev.getAction() == MotionEvent.ACTION_UP || ev.getAction() == MotionEvent.ACTION_CANCEL) {
+            maybeStartTracking = false;
+            startedTracking = false;
+        }
+        return false;
     }
 
     @Override

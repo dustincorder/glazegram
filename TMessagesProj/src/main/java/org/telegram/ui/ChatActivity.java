@@ -9129,7 +9129,7 @@ public class ChatActivity extends BaseFragment implements
         topPanelLayout.setBlurredBackground(glassBackgroundDrawableFactory.create(topPanelLayout)
             .setColorProvider(BlurredBackgroundProviderImpl.topPanelChatActivity(themeDelegate))
             .setRadius(0)
-            .setPadding(dp(7)));
+            .setPadding(0));
 
         if (chatMode == MODE_SEARCH) {
             animatorSearchResultAsListVisibility.setValue(true, false);

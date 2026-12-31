@@ -3,19 +3,25 @@
     android:height="24dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.55"
-        android:pathData="M169.6 340L184 409.6C185.067 416 188.8 419.2 195.2 419.2H320C326.4 419.2 330.667 416 332.8 409.6L345.6 340H169.6Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M165.6 240C165.6 184 208 158.4 256 158.4C304 158.4 346.4 184 346.4 240C356 252 364.8 268 360 288C358.4 300 350.4 308 345.6 313.6V336C345.6 345.6 332 349.6 320 342.4C308 336 302.4 328 294.4 330.4C288 336 289.6 352 281.6 364C274.4 374.4 240 374.4 233.6 364C227.2 352 228 336 224 328C217.6 323.2 209.6 328 204 336C196 348.8 172 352 169.6 340V313.6C156 308 147.2 289.6 152 272C154.4 260 160 248 165.6 240Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M256 182.4C270.58 182.4 282.4 170.58 282.4 156C282.4 141.42 270.58 129.6 256 129.6C241.42 129.6 229.6 141.42 229.6 156C229.6 170.58 241.42 182.4 256 182.4Z" />
-    <path
-        android:pathData="M256 136C254.4 108 268 95.9999 289.6 94.3999"
-        android:strokeWidth="18"
-        android:strokeLineCap="round"
-        android:strokeColor="#FFFFFF" />
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="1.32"
+        android:scaleY="1.32">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.55"
+            android:pathData="M169.6 340L184 409.6C185.067 416 188.8 419.2 195.2 419.2H320C326.4 419.2 330.667 416 332.8 409.6L345.6 340H169.6Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M165.6 240C165.6 184 208 158.4 256 158.4C304 158.4 346.4 184 346.4 240C356 252 364.8 268 360 288C358.4 300 350.4 308 345.6 313.6V336C345.6 345.6 332 349.6 320 342.4C308 336 302.4 328 294.4 330.4C288 336 289.6 352 281.6 364C274.4 374.4 240 374.4 233.6 364C227.2 352 228 336 224 328C217.6 323.2 209.6 328 204 336C196 348.8 172 352 169.6 340V313.6C156 308 147.2 289.6 152 272C154.4 260 160 248 165.6 240Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M256 182.4C270.58 182.4 282.4 170.58 282.4 156C282.4 141.42 270.58 129.6 256 129.6C241.42 129.6 229.6 141.42 229.6 156C229.6 170.58 241.42 182.4 256 182.4Z" />
+        <path
+            android:pathData="M256 136C254.4 108 268 95.9999 289.6 94.3999"
+            android:strokeWidth="18"
+            android:strokeLineCap="round"
+            android:strokeColor="#FFFFFF" />
+    </group>
 </vector>

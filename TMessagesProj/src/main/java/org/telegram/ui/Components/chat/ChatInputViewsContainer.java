@@ -28,7 +28,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     public static final int INPUT_BUBBLE_RADIUS = 22;
     public static final int INPUT_KEYBOARD_RADIUS = 29;
 
-    public static final int INPUT_BUBBLE_BOTTOM = 9;
+    public static final int INPUT_BUBBLE_BOTTOM = 0;
 
     private WindowInsetsProvider windowInsetsProvider;
 
@@ -87,6 +87,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable = drawable;
         blurredBackgroundDrawable.setPadding(0);
         blurredBackgroundDrawable.setRadius(0);
+        blurredBackgroundDrawable.setStrokeWidth(0, 0);
     }
 
     public void setUnderKeyboardBackgroundDrawable(BlurredBackgroundDrawable drawable) {
@@ -190,7 +191,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
                     rightBottomRadius = bottomRight == null ? 0 : bottomRight.getRadius();
                 }
             }
-            underKeyboardBackgroundDrawable.setRadius(dp(INPUT_KEYBOARD_RADIUS), dp(INPUT_KEYBOARD_RADIUS), rightBottomRadius, leftBottomRadius, true);
+            underKeyboardBackgroundDrawable.setRadius(0, 0, rightBottomRadius, leftBottomRadius, true);
         }
     }
 
@@ -271,19 +272,9 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         );
 
         final int blurTop = getMeasuredHeight() - currentBlurredHeight;
+        final int barTop = blurTop + (int) bubbleInputTranlationY;
 
-        tmpRect.set(
-            Math.round(inputBubbleOffsetLeft),
-            0,
-            getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
-            inputBubbleHeightRound
-        );
-        tmpRect.inset(0, -dp(7));
-        tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
-        tmpRect.top += dp(16);
-        tmpRect.bottom = getMeasuredHeight();
-        tmpRect.left = 0;
-        tmpRect.right = getMeasuredWidth();
+        tmpRect.set(0, barTop, getMeasuredWidth(), getMeasuredHeight());
 
         blurredBackgroundDrawable.setBounds(tmpRect);
         if (drawInputBackground) {

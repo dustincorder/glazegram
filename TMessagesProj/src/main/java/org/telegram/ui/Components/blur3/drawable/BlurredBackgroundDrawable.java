@@ -863,19 +863,9 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             resolvedFor = unwrapped;
             resolvedOpaque = opaque;
 
-            final Impl newImpl;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && source instanceof BlurredBackgroundDrawableViewFactory.DrawableOwner
-                    && !(unwrapped instanceof GlassSourceColor) && !(unwrapped instanceof GlassSourceBitmap)) {
-                // the source records into its drawables and tells them when to record again
-                if (renderNodeImpl == null) {
-                    renderNodeImpl = createRenderNodeImpl();
-                }
-                newImpl = renderNodeImpl;
-            } else {
-                newImpl = directImpl(unwrapped);
-            }
+            final Impl newImpl = directImpl(unwrapped);
             if (renderNodeImpl != null) {
-                renderNodeImpl.setLiquidGlassEnabled(newImpl == renderNodeImpl && isLiquidGlassEffectEnabled());
+                renderNodeImpl.setLiquidGlassEnabled(false);
             }
             if (impl != newImpl && impl != null) {
                 impl.discard();
@@ -888,19 +878,13 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     /** The implementation drawing the source directly. */
     private Impl directImpl(GlassSource source) {
         source = unwrap(source);
-        if (Color.alpha(backgroundColor) == 255 || source instanceof GlassSourceColor) {
-            return colorImpl;
-        }
         if (source instanceof GlassSourceBitmap) {
             if (bitmapImpl == null) {
                 bitmapImpl = new ImplBitmap();
             }
             return bitmapImpl;
         }
-        if (canvasImpl == null) {
-            canvasImpl = new ImplCanvas();
-        }
-        return canvasImpl;
+        return colorImpl;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)

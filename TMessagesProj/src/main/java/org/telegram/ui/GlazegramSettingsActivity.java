@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -13,6 +14,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -128,7 +131,7 @@ public class GlazegramSettingsActivity extends BaseFragment {
                 boolean next = !prefs.getBoolean(KEY_CLASSIC_UI, true);
                 prefs.edit().putBoolean(KEY_CLASSIC_UI, next).apply();
                 listView.adapter.update(true);
-                BulletinFactory.of(this).createSimpleBulletin(R.drawable.settings_glazegram, next ? "Classic UI enabled" : "Classic UI toggled off (requires restart)").show();
+                showGlazeBulletin(next ? "Classic UI enabled" : "Classic UI toggled off (requires restart)");
                 break;
             }
             case ID_GHOST_MODE: {
@@ -151,7 +154,7 @@ public class GlazegramSettingsActivity extends BaseFragment {
             }
             case ID_TEST_ALERT: {
                 if (getParentActivity() != null) {
-                    new AlertDialog.Builder(getParentActivity())
+                    new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                         .setTitle("Glazegram")
                         .setMessage("Test dialog works cleanly on 13.5.0 without Liquid Glass.")
                         .setPositiveButton("OK", null)
@@ -160,19 +163,30 @@ public class GlazegramSettingsActivity extends BaseFragment {
                 break;
             }
             case ID_TEST_BULLETIN: {
-                BulletinFactory.of(this).createSimpleBulletin(R.drawable.settings_glazegram, "Glazegram test bulletin").show();
+                showGlazeBulletin("Glazegram test bulletin");
                 break;
             }
             case ID_ABOUT: {
                 if (getParentActivity() != null) {
-                    new AlertDialog.Builder(getParentActivity())
+                    new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                         .setTitle("About Glazegram")
-                        .setMessage(getShortVersion() + "\nPackage: " + ApplicationLoader.applicationContext.getPackageName())
+                        .setMessage(getShortVersion() + "\nPackage: " + ApplicationLoader.applicationContext.getPackageName() + "\nClassic UI (pre-Liquid Glass)")
                         .setPositiveButton("Close", null)
                         .show();
                 }
                 break;
             }
+        }
+    }
+
+    private void showGlazeBulletin(CharSequence text) {
+        Context ctx = getContext();
+        Drawable icon = ctx != null ? ContextCompat.getDrawable(ctx, R.drawable.settings_glazegram) : null;
+        if (icon != null) {
+            icon = icon.mutate();
+            BulletinFactory.of(this).createSimpleBulletin(icon, text).show();
+        } else {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, text).show();
         }
     }
 
