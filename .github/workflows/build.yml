@@ -85,20 +85,15 @@ jobs:
         with:
           packages: "platforms;android-36 build-tools;36.0.0 ndk;${{ env.NDK_VERSION }} cmake;${{ env.CMAKE_VERSION }}"
 
-      - name: Cache prebuilt native libraries (.so / .cxx)
+      - name: Cache prebuilt native libraries (.so)
+        id: prebuilt-so-cache
         uses: actions/cache@v4
         with:
-          path: |
-            TMessagesProj/.cxx
-            TMessagesProj/build/intermediates/cmake
-            TMessagesProj/build/intermediates/merged_native_libs
-            TMessagesProj/build/intermediates/stripped_native_libs
-            TMessagesProj/build/intermediates/cxx
-          key: native-so-${{ runner.os }}-${{ env.ABI_FILTERS }}-${{ env.NDK_VERSION }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/jni/**/*.cmake', 'TMessagesProj/jni/**/*.c', 'TMessagesProj/jni/**/*.cpp', 'TMessagesProj/jni/**/*.cc', 'TMessagesProj/jni/**/*.h', '.gitmodules') }}
-          restore-keys: |
-            native-so-${{ runner.os }}-${{ env.ABI_FILTERS }}-${{ env.NDK_VERSION }}-
+          path: TMessagesProj/prebuilt_jni
+          key: prebuilt-so-${{ runner.os }}-${{ env.ABI_FILTERS }}-${{ env.NDK_VERSION }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/jni/**/*.cmake', 'TMessagesProj/jni/**/*.c', 'TMessagesProj/jni/**/*.cpp', 'TMessagesProj/jni/**/*.cc', 'TMessagesProj/jni/**/*.h', '.gitmodules') }}
 
       - name: Set up ccache for native builds
+        if: steps.prebuilt-so-cache.outputs.cache-hit != 'true'
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ccache-${{ runner.os }}-${{ env.ABI_FILTERS }}-Release
@@ -144,6 +139,7 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          PREBUILT_HIT: ${{ steps.prebuilt-so-cache.outputs.cache-hit }}
         run: |
           SIGN_ARGS=()
           if [ -n "$RELEASE_STORE_PASSWORD" ]; then
@@ -155,14 +151,30 @@ jobs:
           if [ -n "$RELEASE_KEY_PASSWORD" ]; then
             SIGN_ARGS+=("-PRELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD}")
           fi
+          NATIVE_ARGS=()
+          if [ "$PREBUILT_HIT" = "true" ] && [ -n "$(find TMessagesProj/prebuilt_jni -name '*.so' 2>/dev/null)" ]; then
+            echo "Prebuilt .so cache HIT — skipping CMake/NDK native build!"
+            NATIVE_ARGS+=("-PSKIP_NATIVE_BUILD=true")
+          else
+            echo "Prebuilt .so cache MISS — compiling native libs for ${ABI_FILTERS} only"
+          fi
           ./gradlew ":${MODULE}:assembleAfat${BUILD_TYPE}" \
             "-PABI_FILTERS=${ABI_FILTERS}" \
+            "${NATIVE_ARGS[@]}" \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
             -Dorg.gradle.parallel=true \
             -Dorg.gradle.caching=true \
             --no-daemon \
             -x lint \
             "${SIGN_ARGS[@]}"
+          if [ "$PREBUILT_HIT" != "true" ]; then
+            mkdir -p TMessagesProj/prebuilt_jni
+            for abi in $(echo "$ABI_FILTERS" | tr ',' ' '); do
+              mkdir -p "TMessagesProj/prebuilt_jni/${abi}"
+              find TMessagesProj/build/intermediates/cmake/release/obj/"${abi}" TMessagesProj/build/intermediates/cxx/RelWithDebInfo -path "*/${abi}/*.so" -exec cp -f {} "TMessagesProj/prebuilt_jni/${abi}/" \; 2>/dev/null || true
+            done
+            ls -lh TMessagesProj/prebuilt_jni/*/*.so || true
+          fi
 
       - name: Upload main APK artifact
         uses: actions/upload-artifact@v4

@@ -134,10 +134,14 @@ android {
     ndkVersion "27.2.12479018"
 
 
-    externalNativeBuild {
-        cmake {
-            path 'jni/CMakeLists.txt'
+    if (!project.hasProperty("SKIP_NATIVE_BUILD") || !project.property("SKIP_NATIVE_BUILD").toString().toBoolean()) {
+        externalNativeBuild {
+            cmake {
+                path 'jni/CMakeLists.txt'
+            }
         }
+    } else {
+        sourceSets.main.jniLibs.srcDirs += ['prebuilt_jni']
     }
 
     // IWidgetEngine: the widget engine's isolated process (WidgetEngineService).
@@ -164,11 +168,18 @@ android {
 
         multiDexEnabled true
 
-        externalNativeBuild {
-            cmake {
-                version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-                targets 'tmessages.49', 'twidget'
+        ndk {
+            def abis = project.hasProperty("ABI_FILTERS") ? project.property("ABI_FILTERS").toString().split(",").collect { it.trim() }.findAll { !it.isEmpty() } : ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"]
+            abiFilters(*abis)
+        }
+
+        if (!project.hasProperty("SKIP_NATIVE_BUILD") || !project.property("SKIP_NATIVE_BUILD").toString().toBoolean()) {
+            externalNativeBuild {
+                cmake {
+                    version '3.22.1'
+                    arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                    targets 'tmessages.49', 'twidget'
+                }
             }
         }
     }
