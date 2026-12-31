@@ -8328,6 +8328,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         simpleActionBar.setButtonsGlass(buttonsGlass.headerFactory);
         simpleActionBar.setMenuGlassStroke(false);
         glass.setViews(contentView, simpleActionBar, resourcesProvider);
+        simpleActionBar.setExtraHeight(0);
         simpleActionBar.setMenuGlass(buttonsGlass.menuFactory, buttonsGlass.menuSource);
         simpleActionBar.setBackground(null);
         headerMenuGlassColors = BlurredBackgroundProviderImpl.simpleActionBar(resourcesProvider);
@@ -8344,10 +8345,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             return true;
         });
         sharedMediaLayout.addPagesOverlay(headerFadeView, 0);
-        headerFadeView.setBackground(glass.createActionBarFadeDrawable(headerFadeView));
-        // the progressive blur of the simple screens over the rows, under the name and the buttons
+        ThemeBind.backgroundColor(headerFadeView, Theme.key_actionBarDefault, resourcesProvider);
+        // flat classic header background instead of progressive blur
         headerBlurView = new View(getContext());
-        headerBlurView.setBackground(glass.createActionBarFadeDrawable(headerBlurView));
+        ThemeBind.backgroundColor(headerBlurView, Theme.key_actionBarDefault, resourcesProvider);
         contentView.addView(headerBlurView, contentView.indexOfChild(avatarContainer2), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
         glassEngine.addScrolledView(listView);
         sharedMediaLayout.setPagesGlassEngine(glassEngine);
@@ -8409,6 +8410,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         view.getLayoutParams().height = height;
         if (view.isLaidOut()) {
             // follows the scroll on each frame: the bounds without a layout pass, the params for the next one
+            view.measure(View.MeasureSpec.makeMeasureSpec(view.getWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
             view.setBottom(view.getTop() + height);
         } else {
             view.requestLayout();

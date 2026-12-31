@@ -60,14 +60,14 @@ public class DialogsActivityTopPanelLayout extends AnimatedLinearLayout implemen
 
         clipRectF.set(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight);
 
-        final float r = Math.min(dp(defaultRadiusDp), Math.min(clipRectF.width(), clipRectF.height()) / 2f);
         clipPath.rewind();
-        clipPath.addRoundRect(clipRectF, r, r, Path.Direction.CW);
+        clipPath.addRect(clipRectF, Path.Direction.CW);
 
         if (backgroundDrawable != null) {
             backgroundDrawable.setAlpha((int) (bgAlpha * 255));
-            backgroundDrawable.setBounds(dp(4), dp(14), getMeasuredWidth() - dp(4), getPaddingTop() + getPaddingBottom() + (int) bgHeight - dp(14));
-            backgroundDrawable.setRadius(Math.min(dp(defaultRadiusDp), bgHeight / 2));
+            backgroundDrawable.setBounds(0, 0, getMeasuredWidth(), getPaddingTop() + getPaddingBottom() + (int) bgHeight);
+            backgroundDrawable.setRadius(0);
+            backgroundDrawable.setPadding(0);
         }
     }
 

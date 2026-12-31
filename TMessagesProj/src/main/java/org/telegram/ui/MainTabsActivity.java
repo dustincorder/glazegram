@@ -988,13 +988,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean canScrollInternal(MotionEvent ev, boolean forward) {
-        final BaseFragment fragment = getCurrentVisibleFragment();
-        if (fragment instanceof TabFragmentDelegate) {
-            final TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
-            return delegate.canParentTabsSlide(ev, forward);
-
-        }
-
         return false;
     }
 

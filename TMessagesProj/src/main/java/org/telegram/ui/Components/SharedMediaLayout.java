@@ -3244,20 +3244,18 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             // a simple host's tabs are glass like its header
             final BlurredBackgroundProvider glassColors = simpleActionBar != null ? BlurredBackgroundProviderImpl.simpleActionBar(resourcesProvider) : BlurredBackgroundProviderImpl.topPanel(resourcesProvider);
             topPanelLayout = new DialogsActivityTopPanelLayout(context);
-            // the content exactly in the glass: the layout's background starts 14dp in and is inset by 7dp
-            topPanelLayout.setPadding(dp(11), TOP_PANEL_GLASS_TOP, dp(11), TOP_PANEL_GLASS_TOP);
+            topPanelLayout.setPadding(0, 0, 0, 0);
 
             BlurredBackgroundDrawable topPanelLayoutBackground = iBlur3FactoryLiquidGlass.create(topPanelLayout, glassColors);
-            topPanelLayoutBackground.setRadius(dp(24));
-            topPanelLayoutBackground.setPadding(dp(7));
+            topPanelLayoutBackground.setRadius(0);
+            topPanelLayoutBackground.setPadding(0);
             topPanelLayout.setBlurredBackground(topPanelLayoutBackground);
 
             fragmentContextViewWrapper = new FrameLayout(context);
             topPanelLayout.addView(fragmentContextViewWrapper);
             topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
             topPanelLayout.setOnAnimatedHeightChangedListener(() -> {
-                // the player is above the tabs: the tabs and everything under them go down by its glass and the gap
-                topLayoutPadding = (int) topPanelLayout.getAnimatedHeightWithPadding(PILLS_GAP);
+                topLayoutPadding = (int) topPanelLayout.getAnimatedHeightWithPadding(0);
                 applyTopPanelOffset();
 
                 if (giftsContainer != null) {
@@ -3289,9 +3287,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             };
             fragmentContextViewWrapper.addView(fragmentContextView);
             topPanelLayout.setCallFragmentContextView(fragmentContextView);
-            // its glass where the glass of the tabs is without it, 6dp from the sides of the screen (the layout's own
-            // background is 4dp from its sides, inset by 7dp)
-            addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -5, 0, -5, 0));
+            addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 0, 0, 0, 0));
 
             fragmentContextView.setDelegate((start, show) -> {
                 if (!start) {
@@ -3301,15 +3297,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             });
 
             BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(scrollSlidingTextTabStrip, glassColors);
-            filterTabsViewBackground.setRadius(dp(18));
-            filterTabsViewBackground.setPadding(dp(6.666f));
-            scrollSlidingTextTabStrip.setPadding(0, dp(7), 0, dp(7));
+            filterTabsViewBackground.setRadius(0);
+            filterTabsViewBackground.setPadding(0);
+            scrollSlidingTextTabStrip.setPadding(0, 0, 0, 0);
             scrollSlidingTextTabStrip.setClipToPadding(false);
             scrollSlidingTextTabStrip.setBackground(null);
             scrollSlidingTextTabStrip.setBlurredBackground(filterTabsViewBackground);
             scrollSlidingTextTabStrip.setOpen(false);
-            // the glass of the tabs (inset by its padding) 6dp from the sides of the screen
-            addView(scrollSlidingTextTabStrip, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 50, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 6 - TABS_GLASS_INSET_DP, 0, 6 - TABS_GLASS_INSET_DP, 0));
+            addView(scrollSlidingTextTabStrip, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.LEFT | Gravity.TOP, 0, 0, 0, 0));
             searchTagsList = new SearchTagsList(getContext(), profileActivity, profileActivity.getCurrentAccount(), includeSavedDialogs() ? 0 : dialog_id, resourcesProvider) {
                 @Override
                 protected boolean setFilter(ReactionsLayoutInBubble.VisibleReaction reaction) {
@@ -11936,12 +11931,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
     /** The player at the top under the header, the tabs and what is under them below it. */
     private void applyTopPanelOffset() {
         final int tabsTop = pagesTabsTop, shift = topLayoutPadding;
-        // the player's glass where the glass of the tabs is without it
-        setTopMargin(topPanelLayout, tabsTop + dp(TABS_GLASS_INSET_DP) - TOP_PANEL_GLASS_TOP);
-        setTopMargin(scrollSlidingTextTabStrip, tabsTop + shift);
-        setTopMargin(actionModeLayout, tabsTop + shift);
+        setTopMargin(topPanelLayout, tabsTop + dp(44));
+        setTopMargin(scrollSlidingTextTabStrip, tabsTop);
+        setTopMargin(actionModeLayout, tabsTop);
         setTopMargin(floatingDateView, tabsTop + dp(48 + 4) + shift);
-        setTopMargin(searchTagsList, tabsTop + dp(4) + shift);
+        setTopMargin(searchTagsList, tabsTop + dp(4));
         setTopMargin(storiesContainer, tabsTop + dp(48) + shift);
         if (appliedTopPanelShift != shift) {
             appliedTopPanelShift = shift;

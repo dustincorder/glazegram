@@ -2055,17 +2055,9 @@ public class ContentPreviewViewer {
                 }
                 containerView.invalidate();
             }
-
-            if (blurProgress != 0 && blurrBitmap != null) {
-                paint.setAlpha((int) (blurProgress * 255));
-                if (paint.getAlpha() != 255) {
-                    canvas.drawColor(Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider), blurProgress));
-                }
-                canvas.drawPaint(paint);
-            }
         }
 
-        backgroundDrawable.setAlpha((int) (180 * showProgress));
+        backgroundDrawable.setAlpha((int) (255 * showProgress));
         backgroundDrawable.setBounds(0, 0, containerView.getWidth(), containerView.getHeight());
         backgroundDrawable.draw(canvas);
 

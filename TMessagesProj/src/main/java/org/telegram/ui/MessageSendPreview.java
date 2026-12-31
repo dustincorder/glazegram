@@ -1175,7 +1175,6 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
                 WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION |
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
-        params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
         params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         window.setAttributes(params);
 
@@ -1752,6 +1751,13 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
         if (dismissing) return;
         dismissing = true;
 
+        if (editText != null) {
+            editText.setAlpha(1f);
+        }
+        if (!sent) {
+            setAnchorHidden(false, 1f);
+        }
+
         SpoilerEffect2.pause(SpoilerEffect2.TYPE_DEFAULT, false);
         if (spoilerEffect2 != null) {
             spoilerEffect2.detach(windowView);
@@ -1830,7 +1836,7 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
                     closing = false;
                 }
                 if (editText != null) {
-                    editText.setAlpha(1f);
+                    editText.setAlpha(open ? 0f : 1f);
                 }
                 if (textSource != null && !open) {
                     textSource.setTextHidden(false);
@@ -1839,7 +1845,7 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
                     destCell.setVisibility(View.VISIBLE);
                 }
                 if (!sent) {
-                    setAnchorHidden(false, 1f);
+                    setAnchorHidden(open, 1f);
                 }
                 if (!open && sendButton != null) {
                     sendButton.setAlpha(0f);

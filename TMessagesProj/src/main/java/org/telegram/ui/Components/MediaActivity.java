@@ -212,13 +212,14 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
 
         listTopOverlay = new View(context);
         sharedMediaLayout.addPagesOverlay(listTopOverlay, 0);
-        listTopOverlay.setBackground(glass.createActionBarFadeDrawable(listTopOverlay));
+        org.telegram.ui.ActionBar.ThemeBind.backgroundColor(listTopOverlay, Theme.key_actionBarDefault, getResourceProvider());
 
         navigationBarFadeView = new View(context);
-        navigationBarFadeView.setBackground(glass.createNavigationBarFadeDrawable(navigationBarFadeView));
+        navigationBarFadeView.setVisibility(View.GONE);
         frameLayout.addView(navigationBarFadeView, storiesTabsView != null ? frameLayout.indexOfChild(storiesTabsView) : frameLayout.getChildCount(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
 
         glass.setViews(frameLayout, simpleActionBar, getResourceProvider());
+        simpleActionBar.setExtraHeight(0);
         glass.setCapture((canvas, position) -> sharedMediaLayout.capturePages(canvas, position, frameLayout));
         sharedMediaLayout.setPagesGlassEngine(glassEngine);
         simpleActionBar.setBackground(null);
@@ -418,24 +419,23 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
         }
         // the tabs pill right under the glass header, the same overscan as the lists of other simple screens
         final int bottomTabsHeight = storiesTabsView != null ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
+        final int headerHeight = mSystemInsets.top + ActionBar.getCurrentActionBarHeight();
         sharedMediaLayout.setPagesInsets(
-            SharedMediaLayout.getPagesTabsTop(mSystemInsets.top + ActionBar.getCurrentActionBarHeight()),
+            headerHeight,
             BaseFragmentSimpleGlass.getOverscan(mSystemInsets.top),
             BaseFragmentSimpleGlass.getOverscan(mSystemInsets.bottom + bottomTabsHeight),
             mSystemInsets.bottom + bottomTabsHeight
         );
         if (listTopOverlay != null) {
-            // the tabs and the player above them are on the blur
-            final int height = mSystemInsets.top + ActionBar.getCurrentActionBarHeight() + dp(44) + sharedMediaLayout.getTopPanelShift();
+            final int height = headerHeight;
             if (listTopOverlay.getLayoutParams().height != height) {
                 listTopOverlay.getLayoutParams().height = height;
                 listTopOverlay.requestLayout();
             }
         }
         if (navigationBarFadeView != null) {
-            navigationBarFadeView.getLayoutParams().height = mSystemInsets.bottom + bottomTabsHeight;
-            navigationBarFadeView.setVisibility(mSystemInsets.bottom >= dp(40) || bottomTabsHeight > 0 ? View.VISIBLE : View.GONE);
-            navigationBarFadeView.requestLayout();
+            navigationBarFadeView.getLayoutParams().height = 0;
+            navigationBarFadeView.setVisibility(View.GONE);
         }
         checkStoriesBottom();
     }

@@ -73,129 +73,18 @@ public class BlurBehindDrawable {
         if (parentView == null || parentView.getMeasuredHeight() == 0 && parentView.getMeasuredWidth() == 0) {
             return;
         }
-        if (type == 1 && !wasDraw && !animateAlpha) {
-            generateBlurredBitmaps();
-            invalidate = false;
-        }
-        final Bitmap[] bitmap = renderingBitmap;
-        if ((bitmap != null || error) && animateAlpha) {
+        if (animateAlpha) {
             if (show && blurAlpha != 1f) {
-                blurAlpha += 0.09f;
-                if (blurAlpha > 1f) {
-                    blurAlpha = 1f;
-                }
+                blurAlpha = Math.min(1f, blurAlpha + 0.09f);
                 parentView.invalidate();
-            } else if (!show && blurAlpha != 0) {
-                blurAlpha -= 0.09f;
-                if (blurAlpha < 0) {
-                    blurAlpha = 0f;
-                }
+            } else if (!show && blurAlpha != 0f) {
+                blurAlpha = Math.max(0f, blurAlpha - 0.09f);
                 parentView.invalidate();
             }
         }
-
-        float alpha = animateAlpha ? blurAlpha : 1f;
-        if (bitmap == null && error) {
-            errorBlackoutPaint.setAlpha((int) (50 * alpha));
-            canvas.drawPaint(errorBlackoutPaint);
-            return;
-        }
-
-        if (alpha == 1f) {
-            canvas.save();
-        } else {
-            canvas.saveLayerAlpha(0, 0, parentView.getMeasuredWidth(), parentView.getMeasuredHeight(), (int) (alpha * 255), ALL_SAVE_FLAG);
-        }
-        if (bitmap != null) {
-            emptyPaint.setAlpha((int) (255 * alpha));
-            if (type == 1) {
-                canvas.translate(0, panTranslationY);
-            }
-            canvas.save();
-            canvas.scale( parentView.getMeasuredWidth() / (float) bitmap[1].getWidth(),  parentView.getMeasuredHeight() / (float) bitmap[1].getHeight());
-            canvas.drawBitmap(bitmap[1], 0, 0, emptyPaint);
-            canvas.restore();
-            canvas.save();
-            if (type == 0) {
-                canvas.translate(0, panTranslationY);
-            }
-            canvas.scale(parentView.getMeasuredWidth() / (float) bitmap[0].getWidth(),toolbarH / (float) bitmap[0].getHeight());
-            canvas.drawBitmap(bitmap[0], 0, 0, emptyPaint);
-            canvas.restore();
-            wasDraw = true;
-
-            canvas.drawColor(0x1a000000);
-        }
-        canvas.restore();
-
-        if (show && !processingNextFrame && (renderingBitmap == null || invalidate)) {
-            processingNextFrame = true;
-            invalidate = false;
-            if (blurredBitmapTmp == null) {
-                blurredBitmapTmp = new Bitmap[2];
-                blurCanvas = new Canvas[2];
-            }
-            for (int i = 0; i < 2; i++) {
-                if (blurredBitmapTmp[i] == null || parentView.getMeasuredWidth() != lastW || parentView.getMeasuredHeight() != lastH) {
-                    int lastH = parentView.getMeasuredHeight();
-                    int lastW = parentView.getMeasuredWidth();
-                    toolbarH = AndroidUtilities.statusBarHeight + AndroidUtilities.dp(200);
-                    try {
-                        int h = i == 0 ? toolbarH : lastH;
-                        blurredBitmapTmp[i] = Bitmap.createBitmap((int) (lastW / DOWN_SCALE), (int) (h / DOWN_SCALE), Bitmap.Config.ARGB_8888);
-                        blurCanvas[i] = new Canvas(blurredBitmapTmp[i]);
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                        AndroidUtilities.runOnUIThread(() -> {
-                            error = true;
-                            parentView.invalidate();
-                        });
-                        return;
-                    }
-                } else {
-                    blurredBitmapTmp[i].eraseColor(Color.TRANSPARENT);
-                }
-                if (i == 1) {
-                    blurredBitmapTmp[i].eraseColor(getThemedColor(Theme.key_windowBackgroundWhite));
-                }
-                blurCanvas[i].save();
-                blurCanvas[i].scale(1f / DOWN_SCALE, 1f / DOWN_SCALE, 0, 0);
-                Drawable backDrawable = behindView.getBackground();
-                if (backDrawable == null) {
-                    backDrawable = getBackgroundDrawable();
-                }
-                behindView.setTag(TAG_DRAWING_AS_BACKGROUND, i);
-                if (i == STATIC_CONTENT) {
-                    blurCanvas[i].translate(0, -panTranslationY);
-                    behindView.draw(blurCanvas[i]);
-                }
-
-                if (backDrawable != null && i == ADJUST_PAN_TRANSLATION_CONTENT) {
-                    Rect oldBounds = backDrawable.getBounds();
-                    backDrawable.setBounds(0, 0, behindView.getMeasuredWidth(), behindView.getMeasuredHeight());
-                    backDrawable.draw(blurCanvas[i]);
-                    backDrawable.setBounds(oldBounds);
-                    behindView.draw(blurCanvas[i]);
-                }
-
-                behindView.setTag(TAG_DRAWING_AS_BACKGROUND, null);
-                blurCanvas[i].restore();
-            }
-
-            lastH = parentView.getMeasuredHeight();
-            lastW = parentView.getMeasuredWidth();
-
-            blurBackgroundTask.width = parentView.getMeasuredWidth();
-            blurBackgroundTask.height = parentView.getMeasuredHeight();
-            if (blurBackgroundTask.width == 0 || blurBackgroundTask.height == 0) {
-                processingNextFrame = false;
-                return;
-            }
-            if (queue == null) {
-                queue = new DispatchQueue("blur_thread_" + this);
-            }
-            queue.postRunnable(blurBackgroundTask);
-        }
+        float a = animateAlpha ? blurAlpha : 1f;
+        errorBlackoutPaint.setAlpha((int) (0x60 * a));
+        canvas.drawPaint(errorBlackoutPaint);
     }
 
     private int getBlurRadius() {

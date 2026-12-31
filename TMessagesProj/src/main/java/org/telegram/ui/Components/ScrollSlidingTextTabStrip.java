@@ -460,23 +460,16 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
     private final AnimatedFloat open = new AnimatedFloat(this, 420, CubicBezierInterpolator.EASE_OUT_QUINT);
 
     private void checkBoundsAndClipping() {
-        final float rectT = this.rectT.set(1f);
-        rect.set(getPaddingLeft(), 0, getMeasuredWidth() - getPaddingRight(), getMeasuredHeight());
-        rect.inset(dp(7), dp(7));
-        if (rectT >= 1) {
-            prevRect.set(rect);
-        } else {
-            AndroidUtilities.lerp(prevRect, rect, rectT, rect);
-        }
-
-        final float r = rect.height() / 2;
+        rect.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
+        prevRect.set(rect);
         clipPath.rewind();
-        clipPath.addRoundRect(rect, r, r, Path.Direction.CW);
+        clipPath.addRect(rect, Path.Direction.CW);
 
         if (backgroundDrawable != null) {
             backgroundDrawable.setAlpha(0xFF);
-            backgroundDrawable.setBounds((int) rect.left - dp(7), 0, (int) rect.right + dp(7), getMeasuredHeight());
-            backgroundDrawable.setRadius(r);
+            backgroundDrawable.setBounds(0, 0, getMeasuredWidth(), getMeasuredHeight());
+            backgroundDrawable.setRadius(0);
+            backgroundDrawable.setPadding(0);
         }
     }
 
@@ -664,8 +657,9 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
                 tab.setPadding(dp(16), 0, dp(16), 0);
             }
         }
-//        selectorDrawable.setColor(processColor(Theme.getColor(tabLineColorKey, resourcesProvider)));
-        selectorDrawable.setColor(Theme.multAlpha(processColor(Theme.getColor(activeTextColorKey, resourcesProvider)), .15f));
+        float rad = AndroidUtilities.dpf2(3);
+        selectorDrawable.setCornerRadii(new float[]{rad, rad, rad, rad, 0, 0, 0, 0});
+        selectorDrawable.setColor(processColor(Theme.getColor(tabLineColorKey, resourcesProvider)));
         if (backgroundDrawable != null) {
             // glass background is drawn manually (not the view background), so the theme dispatcher does not reach it
             backgroundDrawable.updateColors();
@@ -729,6 +723,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
     @Override
     public void addColorKeys(HashSet<Integer> colors) {
         colors.add(activeTextColorKey);
+        colors.add(tabLineColorKey);
     }
 
     public int getCurrentTabId() {
@@ -778,18 +773,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
 
     private boolean isOpen = true;
     public void setOpen(boolean open) {
-        if (open == isOpen) return;
-
         isOpen = open;
-
-        setPadding(dp(isOpen ? 0 : 6), getPaddingTop(), dp(isOpen ? 0 : 6), getPaddingBottom());
-        invalidate();
-        if (!fitsItems) {
-            prevRect.set(rect);
-            rectT.force(0);
-            left.force(dp(isOpen ? 6 : -6));
-        }
-        checkBoundsAndClipping();
     }
 
     @Override
@@ -813,18 +797,11 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
             }
             int wasAlpha = selectorDrawable.getAlpha();
             selectorDrawable.setAlpha((int) (wasAlpha * tabsContainer.getAlpha()));
-//            selectorDrawable.setBounds(
-//                (int) l,
-//                height - dpr(4),
-//                (int) r,
-//                height
-//            );
-            final int vertical = getPillInset(height - getPaddingTop() - getPaddingBottom());
             selectorDrawable.setBounds(
-                getPaddingLeft() + (int) l + dp(4),
-                getPaddingTop() + vertical,
-                getPaddingLeft() + (int) r - dp(4),
-                height - getPaddingBottom() - vertical
+                getPaddingLeft() + (int) l + dp(6),
+                height - dp(3),
+                getPaddingLeft() + (int) r - dp(6),
+                height
             );
             selectorDrawable.draw(canvas);
             selectorDrawable.setAlpha(wasAlpha);

@@ -4012,14 +4012,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         if (blurredView == null || parentLayout == null) {
             return;
         }
-        int w = (int) (fragmentView.getMeasuredWidth() / 6.0f);
-        int h = (int) (fragmentView.getMeasuredHeight() / 6.0f);
-        Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        canvas.scale(1.0f / 6.0f, 1.0f / 6.0f);
-        parentLayout.getView().draw(canvas);
-        Utilities.stackBlurBitmap(bitmap, Math.max(7, Math.max(w, h) / 180));
-        blurredView.setBackground(new BitmapDrawable(bitmap));
+        blurredView.setBackgroundColor(0x60000000);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            blurredView.setForeground(null);
+        }
         blurredView.setAlpha(0.0f);
         if (blurredView.getParent() != null) {
             ((ViewGroup) blurredView.getParent()).removeView(blurredView);

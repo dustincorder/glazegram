@@ -6124,72 +6124,9 @@ public class AndroidUtilities {
             return;
         }
 
-        List<View> views = allGlobalViews();
-
-        if (views == null) {
-            onBitmapDone.run(null);
-            return;
-        }
-        makingGlobalBlurBitmap = true;
-
-        final List<View> finalViews = views;
-        //Utilities.themeQueue.postRunnable(() -> {
-        try {
-            int w;
-            int h;
-            if (forView == null) {
-                w = (int) (AndroidUtilities.displaySize.x / downscale);
-                h = (int) ((AndroidUtilities.displaySize.y + AndroidUtilities.statusBarHeight + AndroidUtilities.navigationBarHeight) / downscale);
-            } else {
-                w = (int) (forView.getWidth() / downscale);
-                h = (int) (forView.getHeight() / downscale);
-            }
-            int[] location = new int[2];
-            Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(bitmap);
-            if (forView != null) {
-                forView.getLocationOnScreen(location);
-                canvas.translate(-location[0] / downscale, -location[1] / downscale);
-            }
-            canvas.scale(1.0f / downscale, 1.0f / downscale);
-            canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-            for (int i = 0; i < finalViews.size(); ++i) {
-                View view = finalViews.get(i);
-                if (PipCoordinator.isFloatingWindow(view) || (exclude != null && exclude.contains(view))) {
-                    continue;
-                }
-
-                ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
-                if (layoutParams instanceof WindowManager.LayoutParams) {
-                    WindowManager.LayoutParams params = (WindowManager.LayoutParams) layoutParams;
-                    if ((params.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0) {
-                        canvas.drawColor(ColorUtils.setAlphaComponent(0xFF000000, (int) (0xFF * params.dimAmount)));
-                    }
-                }
-
-                canvas.save();
-                view.getLocationOnScreen(location);
-                canvas.translate(location[0] / downscale, location[1] / downscale);
-                try {
-                    view.draw(canvas);
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-                canvas.restore();
-            }
-            Utilities.stackBlurBitmap(bitmap, Math.max(amount, Math.max(w, h) / 180));
-//            AndroidUtilities.runOnUIThread(() -> {
-                onBitmapDone.run(bitmap);
-//            });
-        } catch (Exception e) {
-            FileLog.e(e);
-//            AndroidUtilities.runOnUIThread(() -> {
-                onBitmapDone.run(null);
-//            });
-        } finally {
-            makingGlobalBlurBitmap = false;
-        }
-        //   });
+        Bitmap stub = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
+        stub.eraseColor(0x60000000);
+        onBitmapDone.run(stub);
     }
 
     // rounds percents to be exact 100% in sum
