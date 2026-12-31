@@ -17844,7 +17844,7 @@ public class ChatActivity extends BaseFragment implements
 
     /** A channel with the News membership button and menu; without News for this user (news_feed app config) it's the plain Join / Mute button. */
     private boolean isNewsChannel() {
-        return ChatObject.isChannelAndNotMegaGroup(currentChat) && !isThreadChat() && chatMode == MODE_DEFAULT && getMessagesController().newsFeedAllowed();
+        return false;
     }
 
     // MARK: [NEWS-ADD-CHATS]

@@ -56,9 +56,6 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         fadeView = new View(context) {
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (backgroundWithFadeDrawable != null) {
-                    backgroundWithFadeDrawable.draw(canvas);
-                }
                 super.dispatchDraw(canvas);
             }
         };
@@ -283,10 +280,16 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         );
         tmpRect.inset(0, -dp(7));
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
+        tmpRect.top += dp(16);
+        tmpRect.bottom = getMeasuredHeight();
+        tmpRect.left = 0;
+        tmpRect.right = getMeasuredWidth();
 
         blurredBackgroundDrawable.setBounds(tmpRect);
-        if (drawInputBackground)
+        if (drawInputBackground) {
             blurredBackgroundDrawable.draw(canvas);
+            canvas.drawLine(0, tmpRect.top, getMeasuredWidth(), tmpRect.top, Theme.dividerPaint);
+        }
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
             dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
         }

@@ -13,6 +13,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
@@ -66,8 +67,14 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
         setOrientation(HORIZONTAL);
         setClipChildren(false);
 
-        addView(replyButton.button, LayoutHelper.createLinear(0, 56, 1f, 1, 0, -1, 0));
-        addView(forwardButton.button, LayoutHelper.createLinear(0, 56, 1f, -1, 0, 1, 0));
+        for (ButtonHolder holder : new ButtonHolder[] {replyButton, forwardButton}) {
+            holder.button.setBlurredBackgroundDrawable(null);
+            ScaleStateListAnimator.reset(holder.button);
+            ThemeBind.selectorBackground(holder.button, Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(100), 0, Theme.multAlpha(Theme.getColor(Theme.key_glass_defaultIcon, resourcesProvider), .15f)), null, ThemeBind.multAlpha(Theme.key_glass_defaultIcon, .15f), resourcesProvider);
+        }
+        addView(replyButton.button, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, 6f, 4f, 0f, 4f));
+        addView(new Space(context), LayoutHelper.createLinear(0, 0, 1f));
+        addView(forwardButton.button, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, 0f, 4f, 6f, 4f));
     }
 
     public void setReplyButtonOnClickListener(View.OnClickListener listener) {
@@ -178,6 +185,9 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
 
     private void checkHolderPositionsAndVisibility(ButtonHolder holder) {
         final float visibility = totalVisibilityFactor * holder.visibilityAnimator.getFloatValue();
+        holder.button.setAlpha(visibility);
+        holder.button.setVisibility(visibility > 0 ? VISIBLE : INVISIBLE);
+        if (true) return;
         final float offsetY = -dp(54) * (1f - visibility);
         float offsetX = getMeasuredWidth() / 2f * (1f - AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(visibility));
         if (holder == replyButton) {
