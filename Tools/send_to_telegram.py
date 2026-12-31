@@ -152,22 +152,33 @@ async def main() -> None:
         changelog=changelog,
     )
 
-    async with Client(
-        name="glazegram_ci",
-        api_id=api_id,
-        api_hash=api_hash,
-        session_string=session,
-        in_memory=True,
-    ) as app:
-        await app.send_document(
-            chat_id=target,
-            document=str(send_path),
-            file_name=clean_name,
-            caption=caption,
-            caption_entities=entities,
-            disable_notification=False,
-        )
-    print(f"Published {clean_name} to {target}")
+    last_err: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            async with Client(
+                name=f"glazegram_ci_{attempt}",
+                api_id=api_id,
+                api_hash=api_hash,
+                session_string=session,
+                in_memory=True,
+            ) as app:
+                await app.send_document(
+                    chat_id=target,
+                    document=str(send_path),
+                    file_name=clean_name,
+                    caption=caption,
+                    caption_entities=entities,
+                    disable_notification=False,
+                )
+            print(f"Published {clean_name} to {target}")
+            return
+        except Exception as exc:
+            last_err = exc
+            print(f"Upload attempt {attempt}/3 failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            if attempt < 3:
+                await asyncio.sleep(5 * attempt)
+    if last_err is not None:
+        raise last_err
 
 
 if __name__ == "__main__":
