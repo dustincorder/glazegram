@@ -944,6 +944,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 } else if (id == 20) {
                     drawerLayoutContainer.closeDrawer(false);
                     presentFragment(new NewsActivity());
+                } else if (id == 21) {
+                    drawerLayoutContainer.closeDrawer(false);
+                    presentFragment(new GlazegramSettingsActivity());
                 } else if (id == 2) {
                     drawerLayoutContainer.closeDrawer(false);
                     presentFragment(new GroupCreateActivity(new Bundle()));

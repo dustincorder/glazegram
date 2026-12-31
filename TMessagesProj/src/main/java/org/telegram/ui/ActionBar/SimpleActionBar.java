@@ -219,7 +219,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassDone.setColorProvider(colors);
             glassSearchClose.setColorProvider(colors);
         }
-        if (glassTitle != null) {
+        if (false && glassTitle != null) {
             glassTitle.setColorProvider(colors);
         }
         invalidate();
@@ -232,7 +232,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassDone.updateColors();
             glassSearchClose.updateColors();
         }
-        if (glassTitle != null) {
+        if (false && glassTitle != null) {
             glassTitle.updateColors();
         }
         invalidate();
@@ -350,7 +350,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     }
 
     private boolean isMenuPillInOverlay() {
-        return openMenuItem != null && openMenuItem.getParent() == menu;
+        return false;
     }
 
     /** The menu of the title (see {@link #openTitleMenu}) is shown: the overlay draws the title meanwhile. */
@@ -509,7 +509,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
 
         final int p = dp(6);
 
-        if (glassBack != null && backButton.getVisibility() == VISIBLE && backButton.getAlpha() > 0) {
+        if (false && glassBack != null && backButton.getVisibility() == VISIBLE && backButton.getAlpha() > 0) {
             final float cx = backButton.getX() + backButton.getWidth() / 2f, cy = backButton.getY() + backButton.getHeight() / 2f;
             final float hw = backButton.getWidth() / 2f * backButton.getScaleX(), hh = backButton.getHeight() / 2f * backButton.getScaleY();
             glassBack.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
@@ -517,7 +517,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassBack.draw(canvas);
         }
 
-        if (glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
+        if (false && glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
             // the scaled button around its pivot (the centre, or the corner it keeps when compact)
             final float cx = getScaledCenter(doneButton.getX(), doneButton.getWidth(), doneButton.getPivotX(), doneButton.getScaleX()), cy = getScaledCenter(doneButton.getY(), doneButton.getHeight(), doneButton.getPivotY(), doneButton.getScaleY());
             final float hw = doneButton.getWidth() / 2f * doneButton.getScaleX(), hh = doneButton.getHeight() / 2f * doneButton.getScaleY();
@@ -529,7 +529,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         // the glass is under a title with a menu: the shown one while it can be tapped, and one fading out with it; when
         // both have it, one pill goes from the old title's width to the new one's
         final float clickable = titleGlassAlpha.set(titleLayout.onClick != null && titleLayout.viewArrows[0] == TITLE_ARROW_MENU);
-        if (glassTitle != null) {
+        if (false && glassTitle != null) {
             final float layoutAlpha = titleLayout.getVisibility() == VISIBLE ? titleLayout.getAlpha() : 0;
             float weight = 0, left = 0, right = 0;
             for (int i = 0; i < 2; i++) {
@@ -555,7 +555,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             }
         }
 
-        if (glassMenu != null) {
+        if (false && glassMenu != null) {
             final float alpha = computeMenuPill(menuPillRect);
             // a menu growing out of the pill takes over its glass
             final boolean pillInOverlay = isMenuPillInOverlay();
@@ -610,7 +610,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         if (glassBack != null && backButton.getVisibility() == VISIBLE && backButton.getAlpha() > 0) {
             addButtonOcclusion(backButton, shapes);
         }
-        if (glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
+        if (false && glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
             addButtonOcclusion(doneButton, shapes);
         }
         if (glassMenu != null && computeMenuPill(occlusionRect) > 0 && occlusionRect.width() > 0) {
@@ -945,11 +945,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     }
 
     private void resolveColors() {
-        if (!hasCustomTitleColor) titleColor = getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
-        if (!hasCustomSubtitleColor) subtitleColor = getThemedColor(Theme.key_windowBackgroundWhiteGrayText);
-        if (!hasCustomItemsColor) itemsColor = getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
+        if (!hasCustomTitleColor) titleColor = getThemedColor(Theme.key_actionBarDefaultTitle);
+        if (!hasCustomSubtitleColor) subtitleColor = getThemedColor(Theme.key_actionBarDefaultSubtitle);
+        if (!hasCustomItemsColor) itemsColor = getThemedColor(Theme.key_actionBarDefaultIcon);
         if (!hasCustomItemsActionModeColor) itemsActionModeColor = getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
-        if (!hasCustomItemsBackgroundColor) itemsBackgroundColor = getThemedColor(Theme.key_listSelector);
+        if (!hasCustomItemsBackgroundColor) itemsBackgroundColor = getThemedColor(Theme.key_actionBarDefaultSelector);
         if (!hasCustomItemsActionModeBackgroundColor) itemsActionModeBackgroundColor = getThemedColor(Theme.key_listSelector);
     }
 
@@ -979,10 +979,10 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         if (glassBack != null) {
             glassBack.updateColors();
         }
-        if (glassMenu != null) {
+        if (false && glassMenu != null) {
             glassMenu.updateColors();
         }
-        if (glassTitle != null) {
+        if (false && glassTitle != null) {
             glassTitle.updateColors();
         }
         invalidate();
@@ -2267,9 +2267,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                 return;
             }
             final SimpleTextView view = new SimpleTextView(getContext());
-            view.setGravity(Gravity.CENTER);
+            view.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
             view.setTypeface(AndroidUtilities.bold());
-            view.setTextSize(17);
+            view.setTextSize(20);
             view.setTextColor(titleColor);
             view.setEmojiColor(titleColor);
             view.setDrawablePadding(dp(4));
@@ -2452,7 +2452,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
 
         /** Centered in the bar while it fits; else shifted away from the wider side; only then shortened. */
         private int centeredLeft(int width, int viewWidth) {
-            return Math.max(leftInset, Math.min((width - viewWidth) / 2, width - rightInset - viewWidth));
+            return leftInset;
         }
 
         @Override

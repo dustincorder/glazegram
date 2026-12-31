@@ -454,6 +454,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsDivider.setBackgroundColor(getThemedColor(Theme.key_divider));
         tabsViewWrapper.addView(tabsDivider, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 1, Gravity.TOP));
         tabsViewWrapper.setClipToPadding(false);
+        tabsViewWrapper.setVisibility(View.GONE);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
@@ -1258,13 +1259,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final float factor = animatorTabsVisible.getFloatValue();
         final float scale = lerp(0.85f, 1f, factor);
 
-        tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));
-        tabsViewWrapper.setAlpha(factor);
-        tabsViewWrapper.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
-        tabsView.setClickable(factor > 1);
-        tabsView.setEnabled(factor > 1);
-        tabsView.setAlpha(1f);
-        tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        tabsViewWrapper.setVisibility(View.GONE);
+        tabsView.setClickable(false);
+        tabsView.setEnabled(false);
+        tabsView.setVisibility(View.GONE);
     }
 
     @Override
