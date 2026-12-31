@@ -5140,7 +5140,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         cameraOutline = getResources().getDrawable(R.drawable.input_video).mutate();
         ThemeBind.drawableColorFilter(this, cameraOutline, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 
-        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, 30) {
+        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, 32) {
             private final Rect tmpRectF = new Rect();
             @Override
             public void draw(@NonNull Canvas canvas) {
